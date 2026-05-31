@@ -337,7 +337,7 @@ async function showDimensionBracket(diskId, peg, requiredDisks, currentRun) {
     bracket.style.top = `${arrowTop}px`;
     bracket.style.height = `${arrowBottom - arrowTop}px`;
     
-    document.getElementById('dim-text').innerText = `a = ${requiredDisks}`;
+    document.getElementById('dim-text').innerText = `${requiredDisks}`;
     bracket.style.display = 'block';
     
     await delay(animationSpeed * 0.8);
