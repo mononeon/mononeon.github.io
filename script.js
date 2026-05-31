@@ -31,7 +31,7 @@ const disksLayer = document.getElementById('disks-layer');
 const statusDisplay = document.getElementById('statusDisplay');
 const bracket = document.getElementById('dimension-arrow');
 
-const rowMove = document.getElementById('row-move'); // NEW: Targeting the move row
+const rowMove = document.getElementById('row-move');
 const moveInput = document.getElementById('moveInput');
 const lblTotalMoves = document.getElementById('lblTotalMoves');
 const lblDisk = document.getElementById('lblDisk');
@@ -265,19 +265,17 @@ function handlePegClick(targetPeg) {
         }
     }
 
-    // Execute Move
     pegStates[sourcePeg] = pegStates[sourcePeg].filter(d => d !== selectedDiskId);
     pegStates[targetPeg].push(selectedDiskId);
     pegStates[targetPeg].sort((a, b) => b - a);
     
-    // Package move data for the LHS panel
     const manualMove = { disk: selectedDiskId, from: parseInt(sourcePeg), to: targetPeg };
     
     document.getElementById(`disk-${selectedDiskId}`).classList.remove('selected-disk');
     selectedDiskId = null;
     
     updateVisualPositions(false); 
-    updateLHS(manualMove, true); // Update the visual UI with path info
+    updateLHS(manualMove, true); 
     updateUI();
     statusDisplay.innerHTML = "Move successful.";
 }
@@ -318,16 +316,26 @@ function getDiskCoords(peg, level) {
 }
 
 async function showDimensionBracket(diskId, peg, requiredDisks, currentRun) {
-    if (requiredDisks === 0) return; 
-    
     const diskLevel = pegStates[peg].indexOf(diskId);
-    const topReqCoords = getDiskCoords(peg, diskLevel + requiredDisks);
-    const bottomReqCoords = getDiskCoords(peg, diskLevel + 1);
+    const diskCoords = getDiskCoords(peg, diskLevel);
     
-    const bracketX = topReqCoords.x + (topReqCoords.pw * 0.35); 
+    let bracketX, arrowTop, arrowBottom;
+
+    if (requiredDisks === 0) {
+        bracketX = diskCoords.x + (diskCoords.pw * 0.35);
+        arrowBottom = diskCoords.y;
+        arrowTop = arrowBottom - 25;
+    } else {
+        const topReqCoords = getDiskCoords(peg, diskLevel + requiredDisks);
+        const bottomReqCoords = getDiskCoords(peg, diskLevel + 1);
+        bracketX = topReqCoords.x + (topReqCoords.pw * 0.35); 
+        arrowTop = topReqCoords.y;
+        arrowBottom = bottomReqCoords.y + bottomReqCoords.h;
+    }
+    
     bracket.style.left = `${bracketX}px`;
-    bracket.style.top = `${topReqCoords.y}px`;
-    bracket.style.height = `${(bottomReqCoords.y + bottomReqCoords.h) - topReqCoords.y}px`;
+    bracket.style.top = `${arrowTop}px`;
+    bracket.style.height = `${arrowBottom - arrowTop}px`;
     
     document.getElementById('dim-text').innerText = `a = ${requiredDisks}`;
     bracket.style.display = 'block';
@@ -392,14 +400,19 @@ async function executeStep(isForward) {
     updateLHS(move, isForward);
     
     let requiredDisks = magicArray[diskId];
-    if (isForward && requiredDisks > 0) {
-        const topDisks = pegStates[fromPeg].slice(pegStates[fromPeg].length - requiredDisks);
-        topDisks.forEach(id => document.getElementById(`disk-${id}`).classList.add('glow'));
+    if (isForward) {
+        let topDisks = [];
+        if (requiredDisks > 0) {
+            topDisks = pegStates[fromPeg].slice(pegStates[fromPeg].length - requiredDisks);
+            topDisks.forEach(id => document.getElementById(`disk-${id}`).classList.add('glow'));
+        }
         
         await showDimensionBracket(diskId, fromPeg, requiredDisks, currentRun);
         if (runId !== currentRun) return; 
         
-        topDisks.forEach(id => document.getElementById(`disk-${id}`).classList.remove('glow'));
+        if (requiredDisks > 0) {
+            topDisks.forEach(id => document.getElementById(`disk-${id}`).classList.remove('glow'));
+        }
     }
 
     let startIndex = pegStates[fromPeg].indexOf(diskId);
@@ -497,7 +510,7 @@ function updateLHS(move, isForward = true) {
 
 function updateUI() {
     if (isManualMode) {
-        rowMove.style.display = 'none'; // Hides the Move row
+        rowMove.style.display = 'none'; 
         stepBackBtn.disabled = true;
         stepFwdBtn.disabled = true;
         playBtn.disabled = true;
@@ -505,7 +518,7 @@ function updateUI() {
         document.querySelectorAll('.peg-zone').forEach(z => z.classList.add('manual-active'));
         refreshMovableDisks();
     } else {
-        rowMove.style.display = 'flex'; // Shows the Move row
+        rowMove.style.display = 'flex'; 
         stepBackBtn.disabled = isPlaying || currentMoveIndex === 0 || isAnimating;
         stepFwdBtn.disabled = isPlaying || (isSolvedAndValid && currentMoveIndex >= generatedMoves.length) || isAnimating;
         playBtn.disabled = false;
