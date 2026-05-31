@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magical Tiered Cake</title>
+    <link rel="icon" type="image/png" href="image/cake.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="controls-panel">
+            <header>
+                <h2>Magical Tiered Cake</h2>
+                <p>
+                    <a href="https://codeforces.com/contest/2232/problem/D" target="_blank" class="cf-link">Codeforces 2232-D</a>
+                </p>
+            </header>
+
+            <div class="data-panel">
+                <div class="data-row" id="row-move">
+                    <span>Move:</span> 
+                    <strong>
+                        <input type="number" id="moveInput" class="move-input" min="0" max="0" value="0"> / <span id="lblTotalMoves">0</span>
+                    </strong>
+                </div>
+                <div class="data-row"><span>Disk:</span> <strong id="lblDisk" class="highlight">-</strong></div>
+                <div class="data-row"><span>Path:</span> <strong id="lblPath">- ➔ -</strong></div>
+            </div>
+
+            <div class="control-group">
+                <label for="diskCount">Number of Layers: <span id="diskCountDisplay">3</span></label>
+                <input type="range" id="diskCount" min="1" max="15" value="3">
+            </div>
+
+            <div class="control-group scrollable-group">
+                <label>Magic Array (Disks required on top before move)</label>
+                <div id="magicInputsContainer" class="magic-inputs">
+                    </div>
+            </div>
+
+            <div class="control-group">
+                <label for="speedControl">Animation Speed</label>
+                <input type="range" id="speedControl" min="100" max="1500" value="700" dir="rtl">
+            </div>
+
+            <div class="action-grid">
+                <button id="stepBackBtn" class="btn secondary" disabled>◄ Step</button>
+                <button id="playBtn" class="btn primary">Play</button>
+                <button id="stepFwdBtn" class="btn secondary">Step ►</button>
+                <button id="resetBtn" class="btn danger">Reset</button>
+            </div>
+            
+            <button id="modeBtn" class="btn mode-btn">Mode: Auto Play</button>
+            
+            <div id="statusDisplay" class="status-bar">Ready to solve!</div>
+        </aside>
+
+        <main class="visualization-panel">
+            <div class="board" id="board">
+                <div class="peg-zone" data-peg="1"><div class="peg"></div><div class="base"></div></div>
+                <div class="peg-zone" data-peg="2"><div class="peg"></div><div class="base"></div></div>
+                <div class="peg-zone" data-peg="3"><div class="peg"></div><div class="base"></div></div>
+                
+                <div id="dimension-arrow" class="dim-arrow">
+                    <div class="tick-top"></div>
+                    <div class="line"></div>
+                    <div class="tick-bottom"></div>
+                    <div class="label" id="dim-text">a = 0</div>
+                </div>
+
+                <div id="disks-layer"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
